@@ -9,23 +9,21 @@ class QuranRepository {
   static final QuranRepository instance = QuranRepository._();
 
   Map<String, dynamic>? _data;
-  bool _loading = false;
+  Future<void>? _loading;
 
-  Future<void> _ensureLoaded() async {
-    if (_data != null) return;
-    if (_loading) {
-      while (_data == null) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-      }
-      return;
-    }
-    _loading = true;
+  Future<void> _ensureLoaded() {
+    if (_data != null) return Future<void>.value();
+    return _loading ??= _load();
+  }
+
+  Future<void> _load() async {
     try {
       final raw =
           await rootBundle.loadString('assets/quran/quran_uthmani.json');
       _data = jsonDecode(raw) as Map<String, dynamic>;
-    } finally {
-      _loading = false;
+    } catch (_) {
+      _loading = null;
+      rethrow;
     }
   }
 
