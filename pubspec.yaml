@@ -1,0 +1,43 @@
+name: islam
+description: "تطبيق الإسلام — القرآن الكريم، مواقيت الصلاة، الأذكار، الحديث الشريف"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.2
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.19.0
+  cupertino_icons: ^1.0.8
+  adhan: ^2.0.0+1
+  flutter_compass: ^0.7.0
+  shared_preferences: ^2.3.2
+  hijri: ^3.0.0
+  geolocator: ^13.0.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/quran/quran_uthmani.json
+  fonts:
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/cairo-v31-arabic_latin-regular.ttf
+          weight: 400
+        - asset: assets/fonts/cairo-v31-arabic_latin-700.ttf
+          weight: 700
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/amiri-v30-arabic_latin-regular.ttf
+          weight: 400
+        - asset: assets/fonts/amiri-v30-arabic_latin-700.ttf
+          weight: 700
