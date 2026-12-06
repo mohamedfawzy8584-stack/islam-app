@@ -46,9 +46,12 @@ class _AdhkarScreenState extends State<AdhkarScreen>
           controller: _tab,
           isScrollable: true,
           labelColor: AppColors.primary,
-          unselectedLabelColor: AppColors.muted,
+          unselectedLabelColor: AppSkin.muted(context),
           indicatorColor: AppColors.accent,
-          labelStyle: const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
+          indicatorWeight: 3,
+          dividerColor: Colors.transparent,
+          labelStyle:
+              const TextStyle(fontFamily: 'Cairo', fontWeight: FontWeight.w700),
           tabs: kDhikrCategories
               .map((c) => Tab(text: kDhikrCategoryNames[c]))
               .toList(),
@@ -59,40 +62,55 @@ class _AdhkarScreenState extends State<AdhkarScreen>
         controller: _tab,
         children: kDhikrCategories.map((cat) {
           final items = kAdhkar.where((d) => d.category == cat).toList();
-          final done = items.where((d) => (_remaining[d.id] ?? d.count) <= 0).length;
+          final done =
+              items.where((d) => (_remaining[d.id] ?? d.count) <= 0).length;
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
             children: [
               AppCard(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Row(
                   children: [
-                    Text('تقدم ${kDhikrCategoryNames[cat]}',
-                        style: Theme.of(context).textTheme.titleMedium),
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(
+                    ProgressRing(
                       value: items.isEmpty ? 0 : done / items.length,
-                      backgroundColor: AppColors.border,
-                      color: AppColors.success,
-                      minHeight: 8,
-                      borderRadius: BorderRadius.circular(4),
+                      size: 58,
+                      child: Text(
+                        '${arabicDigits('${items.isEmpty ? 0 : ((done / items.length) * 100).round()}')}%',
+                        style: const TextStyle(
+                          fontFamily: 'Cairo',
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 4),
-                    Text('${arabicDigits('$done')} من ${arabicDigits('${items.length}')} أذكار مكتملة',
-                        style: Theme.of(context).textTheme.bodySmall),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('تقدم ${kDhikrCategoryNames[cat]}',
+                              style: Theme.of(context).textTheme.titleMedium),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${arabicDigits('$done')} من ${arabicDigits('${items.length}')} أذكار مكتملة',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              const SizedBox(height: 12),
-              for (final d in items) _DhikrCard(
-                    dhikr: d,
-                    remaining: _remaining[d.id] ?? d.count,
-                    onTap: () => setState(() {
-                      final r = _remaining[d.id] ?? d.count;
-                      if (r > 0) _remaining[d.id] = r - 1;
-                    }),
-                    onReset: () => setState(() => _remaining[d.id] = d.count),
-                  ),
+              const SizedBox(height: 14),
+              for (final d in items)
+                _DhikrCard(
+                  dhikr: d,
+                  remaining: _remaining[d.id] ?? d.count,
+                  onTap: () => setState(() {
+                    final r = _remaining[d.id] ?? d.count;
+                    if (r > 0) _remaining[d.id] = r - 1;
+                  }),
+                  onReset: () => setState(() => _remaining[d.id] = d.count),
+                ),
               const SizedBox(height: 8),
               Text(
                 'المصدر: حصن المسلم من أذكار الكتاب والسنة — سعيد بن علي بن وهف القحطاني.',
@@ -135,12 +153,24 @@ class _DhikrCard extends StatelessWidget {
                 Expanded(
                   child: Text(
                     dhikr.source,
-                    style: const TextStyle(color: AppColors.muted, fontSize: 12),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
+                const SizedBox(width: 8),
+                ChipPill(
+                  text: '× ${arabicDigits('${dhikr.count}')}',
+                  color: AppColors.primary,
+                  background: AppColors.accentSoft.withValues(alpha: 0.5),
+                ),
                 IconButton(
-                  icon: Icon(isFav ? Icons.favorite : Icons.favorite_border,
-                      color: isFav ? Colors.red : AppColors.muted),
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    color: isFav ? AppColors.accent : AppSkin.muted(context),
+                    size: 20,
+                  ),
                   tooltip: 'مفضلة',
                   onPressed: () async {
                     await favs.toggleDhikr(dhikr.id);
@@ -148,18 +178,20 @@ class _DhikrCard extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 4),
             Text(
               dhikr.text,
               style: TextStyle(
                 fontFamily: 'Amiri',
-                fontSize: 19 * AppSettings.instance.fontScale,
-                height: 1.9,
+                fontSize: 18 * AppSettings.instance.fontScale,
+                height: 1.95,
               ),
             ),
-            if (dhikr.note != null)
-              Text(dhikr.note!,
-                  style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 12),
+            if (dhikr.note != null) ...[
+              const SizedBox(height: 4),
+              Text(dhikr.note!, style: Theme.of(context).textTheme.bodySmall),
+            ],
+            const SizedBox(height: 14),
             Row(
               children: [
                 CounterButton(
@@ -169,7 +201,7 @@ class _DhikrCard extends StatelessWidget {
                   child: Text(
                     done
                         ? 'أحسنت، أكملت هذا الذكر'
-                        : 'اضغط على الدائرة عند كل تكرار — المتبقي ${arabicDigits('$remaining')} من ${arabicDigits('${dhikr.count}')}',
+                        : 'اضغط الدائرة عند كل تكرار — المتبقي ${arabicDigits('$remaining')}',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
