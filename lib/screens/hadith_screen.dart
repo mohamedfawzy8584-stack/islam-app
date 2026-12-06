@@ -33,40 +33,34 @@ class _HadithScreenState extends State<HadithScreen> {
       body: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+            padding: const EdgeInsets.fromLTRB(18, 4, 18, 8),
             child: TextField(
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'ابحث في الأحاديث...',
-                prefixIcon: const Icon(Icons.search),
-                filled: true,
-                fillColor: Theme.of(context).cardColor,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  borderSide: BorderSide(color: AppColors.border),
-                ),
+                prefixIcon: Icon(Icons.search_rounded, size: 20),
               ),
               onChanged: (v) => setState(() => _query = v.trim()),
             ),
           ),
           SizedBox(
-            height: 44,
+            height: 42,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
               children: topics
                   .map((t) => Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.only(left: 8),
                         child: ChoiceChip(
                           label: Text(t),
                           selected: _topic == t,
-                          selectedColor: AppColors.primary,
+                          showCheckmark: false,
                           labelStyle: TextStyle(
-                            color: _topic == t ? Colors.white : AppColors.text,
                             fontFamily: 'Cairo',
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w700,
+                            color: _topic == t
+                                ? Colors.white
+                                : AppSkin.text(context),
                           ),
                           onSelected: (_) => setState(() => _topic = t),
                         ),
@@ -74,16 +68,16 @@ class _HadithScreenState extends State<HadithScreen> {
                   .toList(),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Expanded(
             child: filtered.isEmpty
                 ? const EmptyState(
-                    icon: Icons.search_off,
+                    icon: Icons.search_off_rounded,
                     title: 'لا توجد نتائج',
                     subtitle: 'جرّب كلمة أخرى أو موضوعاً آخر',
                   )
                 : ListView.builder(
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 24),
                     itemCount: filtered.length,
                     itemBuilder: (context, i) {
                       final h = filtered[i];
@@ -97,39 +91,29 @@ class _HadithScreenState extends State<HadithScreen> {
                             children: [
                               Row(
                                 children: [
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 4),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.primary,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(h.topic,
-                                        style: const TextStyle(
-                                            color: Colors.white, fontSize: 12)),
+                                  ChipPill(
+                                    text: h.topic,
+                                    color: AppColors.primary,
+                                    background: AppColors.accentSoft
+                                        .withValues(alpha: 0.5),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  ChipPill(
+                                    text: h.grade,
+                                    color: AppColors.success,
                                   ),
                                   const Spacer(),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 8, vertical: 2),
-                                    decoration: BoxDecoration(
-                                      color: AppColors.success.withValues(alpha: 0.15),
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    child: Text(h.grade,
-                                        style: const TextStyle(
-                                            color: AppColors.success,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700)),
-                                  ),
                                   IconButton(
+                                    visualDensity: VisualDensity.compact,
                                     icon: Icon(
-                                        isFav
-                                            ? Icons.favorite
-                                            : Icons.favorite_border,
-                                        color: isFav
-                                            ? Colors.red
-                                            : AppColors.muted),
+                                      isFav
+                                          ? Icons.favorite_rounded
+                                          : Icons.favorite_border_rounded,
+                                      color: isFav
+                                          ? AppColors.accent
+                                          : AppSkin.muted(context),
+                                      size: 20,
+                                    ),
                                     tooltip: 'مفضلة',
                                     onPressed: () async {
                                       await favs.toggleHadith(h.id);
@@ -138,13 +122,13 @@ class _HadithScreenState extends State<HadithScreen> {
                                   ),
                                 ],
                               ),
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
                               Text(
                                 h.text,
                                 style: TextStyle(
                                   fontFamily: 'Amiri',
-                                  fontSize: 19 * AppSettings.instance.fontScale,
-                                  height: 1.9,
+                                  fontSize: 18 * AppSettings.instance.fontScale,
+                                  height: 1.95,
                                 ),
                               ),
                               const SizedBox(height: 8),
