@@ -15,66 +15,105 @@ class MoreScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final items = <_MoreItem>[
+    final worship = <_MoreItem>[
       _MoreItem('مواقيت الصلاة', 'الفجر والشروق والظهر والعصر والمغرب والعشاء',
-          Icons.access_time, const PrayerScreen()),
+          Icons.access_time_rounded, const PrayerScreen()),
       _MoreItem('اتجاه القبلة', 'بوصلة القبلة ودرجة الاتجاه',
-          Icons.explore, const QiblaScreen()),
+          Icons.explore_rounded, const QiblaScreen()),
       _MoreItem('الحديث الشريف', 'أحاديث موثقة بمصادرها ودرجاتها',
-          Icons.auto_stories, const HadithScreen()),
-      _MoreItem('ركن الأطفال', 'دروس قصيرة واختبار بسيط',
-          Icons.child_care, const KidsScreen()),
+          Icons.auto_stories_rounded, const HadithScreen()),
       _MoreItem('رمضان', 'العد التنازلي والإمساكية ومتابعة الصيام',
           Icons.nightlight_round, const RamadanScreen()),
-      _MoreItem('المفضلة', 'آيات وأذكار وأحاديث محفوظة',
-          Icons.favorite, const FavoritesScreen()),
-      _MoreItem('الإعدادات', 'المظهر وحجم الخط والمدينة والتنبيهات',
-          Icons.settings, const SettingsScreen()),
-      _MoreItem('مصادر المحتوى', 'القرآن والأذكار والأحاديث',
-          Icons.source, const SourcesScreen()),
-      _MoreItem('حول التطبيق', 'الإسلام — الإصدار 1.0.0',
-          Icons.info_outline, const AboutScreen()),
     ];
+    final content = <_MoreItem>[
+      _MoreItem('ركن الأطفال', 'دروس قصيرة واختبار بسيط',
+          Icons.child_care_rounded, const KidsScreen()),
+      _MoreItem('المفضلة', 'آيات وأذكار وأحاديث محفوظة',
+          Icons.favorite_rounded, const FavoritesScreen()),
+    ];
+    final app = <_MoreItem>[
+      _MoreItem('الإعدادات', 'المظهر وحجم الخط والمدينة والتنبيهات',
+          Icons.settings_rounded, const SettingsScreen()),
+      _MoreItem('مصادر المحتوى', 'القرآن والأذكار والأحاديث',
+          Icons.verified_rounded, const SourcesScreen()),
+      _MoreItem('حول التطبيق', 'الإسلام — الإصدار 1.0.0',
+          Icons.info_outline_rounded, const AboutScreen()),
+    ];
+
     return Scaffold(
-      appBar: AppBar(title: const Text('المزيد')),
-      body: ListView(
-        padding: const EdgeInsets.all(20),
+      body: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
+          children: [
+            Text('المزيد', style: Theme.of(context).textTheme.displayMedium),
+            const SizedBox(height: 14),
+            const SectionHeader(title: 'العبادة'),
+            const SizedBox(height: 10),
+            _MoreGroup(items: worship),
+            const SizedBox(height: 18),
+            const SectionHeader(title: 'المحتوى'),
+            const SizedBox(height: 10),
+            _MoreGroup(items: content),
+            const SizedBox(height: 18),
+            const SectionHeader(title: 'التطبيق'),
+            const SizedBox(height: 10),
+            _MoreGroup(items: app),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MoreGroup extends StatelessWidget {
+  const _MoreGroup({required this.items});
+  final List<_MoreItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Column(
         children: [
-          for (final item in items)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: AppCard(
-                onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => item.screen)),
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) Divider(height: 1, color: AppSkin.border(context)),
+            InkWell(
+              onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => items[i].screen)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
                 child: Row(
                   children: [
-                    Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(item.icon, color: Colors.white, size: 22),
-                    ),
+                    IconBadge(icon: items[i].icon, size: 40),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(item.title,
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w700, fontSize: 16)),
-                          Text(item.subtitle,
-                              style: Theme.of(context).textTheme.bodySmall),
+                          Text(
+                            items[i].title,
+                            style: const TextStyle(
+                              fontFamily: 'Cairo',
+                              fontWeight: FontWeight.w700,
+                              fontSize: 14.5,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            items[i].subtitle,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
                         ],
                       ),
                     ),
-                    const Icon(Icons.chevron_left, color: AppColors.muted),
+                    Icon(Icons.chevron_left_rounded,
+                        color: AppSkin.muted(context)),
                   ],
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
