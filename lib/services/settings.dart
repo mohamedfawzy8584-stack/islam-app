@@ -13,6 +13,9 @@ class AppSettings extends ChangeNotifier {
   String cityName = 'القاهرة';
   PrayerMethod method = PrayerMethod.egyptian;
   bool notificationsEnabled = false;
+  /// آخر سورة وآية فتحها المستخدم (لمتابعة القراءة).
+  int lastSurah = 0;
+  int lastAyah = 0;
   bool _loaded = false;
 
   bool get loaded => _loaded;
@@ -34,6 +37,8 @@ class AppSettings extends ChangeNotifier {
     method = PrayerMethod.values.firstWhere((e) => e.key == m,
         orElse: () => PrayerMethod.egyptian);
     notificationsEnabled = prefs.getBool('notifications') ?? false;
+    lastSurah = prefs.getInt('lastSurah') ?? 0;
+    lastAyah = prefs.getInt('lastAyah') ?? 0;
     _loaded = true;
     notifyListeners();
   }
@@ -51,6 +56,17 @@ class AppSettings extends ChangeNotifier {
     await prefs.setString('cityName', cityName);
     await prefs.setString('method', method.key);
     await prefs.setBool('notifications', notificationsEnabled);
+    await prefs.setInt('lastSurah', lastSurah);
+    await prefs.setInt('lastAyah', lastAyah);
+  }
+
+  /// تسجيل آخر موضع قراءة.
+  Future<void> setLastRead(int surah, int ayah) async {
+    if (lastSurah == surah && lastAyah == ayah) return;
+    lastSurah = surah;
+    lastAyah = ayah;
+    notifyListeners();
+    await _save();
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
